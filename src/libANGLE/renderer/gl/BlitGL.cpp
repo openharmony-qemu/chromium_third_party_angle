@@ -274,6 +274,95 @@ angle::Result CheckIfAttachmentNeedsClearing(const gl::Context *context,
     return angle::Result::Continue;
 }
 
+angle::Result RobustClear(const gl::Context *context,
+                          StateManagerGL *stateManager,
+                          const FunctionsGL *functions,
+                          GLbitfield clearMask)
+{
+    const angle::FeaturesGL &features = GetFeaturesGL(context);
+    if (features.doubleClearForRobustInit.enabled)
+    {
+        // Clear once with a different value, as a workaround for drivers that cache the cleared
+        // value and drop subsequent clears with the same value.
+        if ((clearMask & GL_COLOR_BUFFER_BIT) != 0)
+        {
+            stateManager->setClearColor(gl::ColorF(1.0f, 1.0f, 1.0f, 1.0f));
+        }
+        if ((clearMask & GL_DEPTH_BUFFER_BIT) != 0)
+        {
+            stateManager->setClearDepth(0.0f);
+        }
+        if ((clearMask & GL_STENCIL_BUFFER_BIT) != 0)
+        {
+            stateManager->setClearStencil(1);
+        }
+        ANGLE_GL_TRY(context, functions->clear(clearMask));
+
+        // Clear with the desired robust-init clear value after the driver-internal cache is
+        // modified by the previous clear.
+        if ((clearMask & GL_COLOR_BUFFER_BIT) != 0)
+        {
+            stateManager->setClearColor(gl::ColorF(0.0f, 0.0f, 0.0f, 0.0f));
+        }
+        if ((clearMask & GL_DEPTH_BUFFER_BIT) != 0)
+        {
+            stateManager->setClearDepth(1.0f);
+        }
+        if ((clearMask & GL_STENCIL_BUFFER_BIT) != 0)
+        {
+            stateManager->setClearStencil(0);
+        }
+    }
+
+    ANGLE_GL_TRY(context, functions->clear(clearMask));
+    return angle::Result::Continue;
+}
+
+template <typename T>
+angle::Result RobustClearBuffer(const gl::Context *context,
+                                const FunctionsGL *functions,
+                                GLenum buffer,
+                                GLint drawbuffer,
+                                bool emulatedAlpha)
+{
+    auto clearBuffer = [&](const T *val) {
+        if constexpr (std::is_same_v<T, GLfloat>)
+        {
+            ANGLE_GL_TRY(context, functions->clearBufferfv(buffer, drawbuffer, val));
+        }
+        else if constexpr (std::is_same_v<T, GLint>)
+        {
+            ANGLE_GL_TRY(context, functions->clearBufferiv(buffer, drawbuffer, val));
+        }
+        else if constexpr (std::is_same_v<T, GLuint>)
+        {
+            ANGLE_GL_TRY(context, functions->clearBufferuiv(buffer, drawbuffer, val));
+        }
+        else
+        {
+            UNREACHABLE();
+            return angle::Result::Stop;
+        }
+        return angle::Result::Continue;
+    };
+
+    const angle::FeaturesGL &features = GetFeaturesGL(context);
+    if (features.doubleClearForRobustInit.enabled)
+    {
+        // Clear once with a different value, as a workaround for drivers that cache the cleared
+        // value and drop subsequent clears with the same value.
+        constexpr T kBurnValue[] = {static_cast<T>(1), static_cast<T>(1), static_cast<T>(1),
+                                    static_cast<T>(1)};
+        ANGLE_TRY(clearBuffer(kBurnValue));
+    }
+
+    // Clear with the desired robust-init clear value after the driver-internal cache is modified
+    // by the previous clear.
+    const T clearValue[] = {static_cast<T>(0), static_cast<T>(0), static_cast<T>(0),
+                            emulatedAlpha ? static_cast<T>(1) : static_cast<T>(0)};
+    return clearBuffer(clearValue);
+}
+
 }  // anonymous namespace
 
 BlitGL::BlitGL(const FunctionsGL *functions,
@@ -985,7 +1074,7 @@ angle::Result BlitGL::clearRenderableTexture(const gl::Context *context,
         GLenum status = ANGLE_GL_TRY(context, mFunctions->checkFramebufferStatus(GL_FRAMEBUFFER));
         if (status == GL_FRAMEBUFFER_COMPLETE)
         {
-            ANGLE_GL_TRY(context, mFunctions->clear(clearMask));
+            ANGLE_TRY(RobustClear(context, mStateManager, mFunctions, clearMask));
         }
         else
         {
@@ -1012,7 +1101,7 @@ angle::Result BlitGL::clearRenderableTexture(const gl::Context *context,
                 ANGLE_GL_TRY(context, mFunctions->checkFramebufferStatus(GL_FRAMEBUFFER));
             if (status == GL_FRAMEBUFFER_COMPLETE)
             {
-                ANGLE_GL_TRY(context, mFunctions->clear(clearMask));
+                ANGLE_TRY(RobustClear(context, mStateManager, mFunctions, clearMask));
             }
             else
             {
@@ -1044,7 +1133,7 @@ angle::Result BlitGL::clearRenderableTexture(const gl::Context *context,
                     ANGLE_GL_TRY(context, mFunctions->checkFramebufferStatus(GL_FRAMEBUFFER));
                 if (status == GL_FRAMEBUFFER_COMPLETE)
                 {
-                    ANGLE_GL_TRY(context, mFunctions->clear(clearMask));
+                    ANGLE_TRY(RobustClear(context, mStateManager, mFunctions, clearMask));
                 }
                 else
                 {
@@ -1082,7 +1171,7 @@ angle::Result BlitGL::clearRenderbuffer(const gl::Context *context,
                      mFunctions->framebufferRenderbuffer(
                          GL_FRAMEBUFFER, bindTarget, GL_RENDERBUFFER, source->getRenderbufferID()));
     }
-    ANGLE_GL_TRY(context, mFunctions->clear(clearMask));
+    ANGLE_TRY(RobustClear(context, mStateManager, mFunctions, clearMask));
 
     // Unbind
     for (GLenum bindTarget : bindTargets)
@@ -1163,28 +1252,25 @@ angle::Result BlitGL::clearFramebuffer(const gl::Context *context,
                 case GL_SIGNED_NORMALIZED:
                 case GL_FLOAT:
                 {
-                    constexpr GLfloat clearValue[] = {0, 0, 0, 0};
-                    ANGLE_GL_TRY(context,
-                                 mFunctions->clearBufferfv(
-                                     GL_COLOR, static_cast<GLint>(colorAttachmentIdx), clearValue));
+                    ANGLE_TRY(RobustClearBuffer<GLfloat>(context, mFunctions, GL_COLOR,
+                                                         static_cast<GLint>(colorAttachmentIdx),
+                                                         /*emulatedAlpha=*/false));
                 }
                 break;
 
                 case GL_INT:
                 {
-                    constexpr GLint clearValue[] = {0, 0, 0, 0};
-                    ANGLE_GL_TRY(context,
-                                 mFunctions->clearBufferiv(
-                                     GL_COLOR, static_cast<GLint>(colorAttachmentIdx), clearValue));
+                    ANGLE_TRY(RobustClearBuffer<GLint>(context, mFunctions, GL_COLOR,
+                                                       static_cast<GLint>(colorAttachmentIdx),
+                                                       /*emulatedAlpha=*/false));
                 }
                 break;
 
                 case GL_UNSIGNED_INT:
                 {
-                    constexpr GLuint clearValue[] = {0, 0, 0, 0};
-                    ANGLE_GL_TRY(context,
-                                 mFunctions->clearBufferuiv(
-                                     GL_COLOR, static_cast<GLint>(colorAttachmentIdx), clearValue));
+                    ANGLE_TRY(RobustClearBuffer<GLuint>(context, mFunctions, GL_COLOR,
+                                                        static_cast<GLint>(colorAttachmentIdx),
+                                                        /*emulatedAlpha=*/false));
                 }
                 break;
 
@@ -1200,7 +1286,7 @@ angle::Result BlitGL::clearFramebuffer(const gl::Context *context,
 
     if (clearMask != 0)
     {
-        ANGLE_GL_TRY(context, mFunctions->clear(clearMask));
+        ANGLE_TRY(RobustClear(context, mStateManager, mFunctions, clearMask));
     }
 
     return angle::Result::Continue;

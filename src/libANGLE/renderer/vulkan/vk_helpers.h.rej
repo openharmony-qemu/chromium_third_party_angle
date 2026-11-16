@@ -1,35 +1,4 @@
 diff a/src/libANGLE/renderer/vulkan/vk_helpers.h b/src/libANGLE/renderer/vulkan/vk_helpers.h	(rejected hunks)
-@@ -2544,13 +2544,15 @@ class ImageHelper final : public Resource, public angle::Subject
-                                                         FramebufferVk *framebufferVk);
- 
-     void stageSubresourceUpdateFromImage(RefCounted<ImageHelper> *image,
-                                          const gl::ImageIndex &index,
-                                          LevelIndex srcMipLevel,
-+                                         uint32_t srcLayerIndex,
-                                          const gl::Offset &destOffset,
-                                          const gl::Extents &glExtents,
--                                         const VkImageType imageType);
-+                                         const VkImageType srcImageType,
-+                                         const VkImageType dstImageType);
- 
-     // Takes an image and stages a subresource update for each level of it, including its full
-     // extent and all its layers, at the specified GL level.
-     void stageSubresourceUpdatesFromAllImageLevels(RefCounted<ImageHelper> *image,
-                                                    gl::LevelIndex baseLevel);
-@@ -2849,11 +2851,12 @@ class ImageHelper final : public Resource, public angle::Subject
-     void restoreSubresourceStencilContent(gl::LevelIndex level,
-                                           uint32_t layerIndex,
-                                           uint32_t layerCount);
-     angle::Result reformatStagedBufferUpdates(ContextVk *contextVk,
-                                               angle::FormatID srcFormatID,
--                                              angle::FormatID dstFormatID);
-+                                              angle::FormatID dstFormatID,
-+                                              gl::TextureType dstTextureType);
-     bool hasStagedImageUpdatesWithMismatchedFormat(gl::LevelIndex levelStart,
-                                                    gl::LevelIndex levelEnd,
-                                                    angle::FormatID formatID) const;
- 
-     void setAcquireNextImageSemaphore(VkSemaphore semaphore)
 @@ -2972,11 +2975,13 @@ class ImageHelper final : public Resource, public angle::Subject
  
          void release(Renderer *renderer);

@@ -131,16 +131,3 @@ diff a/src/tests/gl_tests/VulkanExternalImageTest.cpp b/src/tests/gl_tests/Vulka
                                      std::function<GLenum(GLuint)> useTexture,
                                      const uint32_t *expectInVulkan,
                                      bool isSwiftshader,
-@@ -1802,8 +1680,10 @@ void main()
- 
-     RunUninitializedOnGLImportTest<OpaqueFdTraits>(false, storageWrite, &kExpect, isSwiftshader(),
-                                                    enableDebugLayers());
- }
- 
--ANGLE_INSTANTIATE_TEST_ES2_AND_ES3(VulkanExternalImageTest);
--ANGLE_INSTANTIATE_TEST_ES31(VulkanExternalImageTestES31);
-+ANGLE_INSTANTIATE_TEST_ES2_AND_ES3_AND(VulkanExternalImageTest,
-+                                       ES3_VULKAN().enable(Feature::ForceRenderableFallbackFormat));
-+ANGLE_INSTANTIATE_TEST_ES31_AND(VulkanExternalImageTestES31,
-+                                ES31_VULKAN().enable(Feature::ForceRenderableFallbackFormat));
- }  // namespace angle

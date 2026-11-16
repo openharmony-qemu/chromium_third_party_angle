@@ -12,31 +12,3 @@ diff a/src/libANGLE/renderer/renderer_utils.cpp b/src/libANGLE/renderer/renderer
      {
          ASSERT(incompleteTextureBufferAttachment != nullptr);
          ANGLE_TRY(t->setBuffer(context, incompleteTextureBufferAttachment,
-@@ -2403,13 +2413,24 @@ bool TextureRedefineLevel(const TextureLevelAllocation levelAllocation,
- 
-     // If incompatible, and redefining the single-level image, the caller will release the texture
-     // so it can be recreated immediately.  This is needed so that the texture can be reallocated
-     // with the correct format/size.
-     //
--    // This is not done for cubemaps because every face may be separately redefined.  Note
--    // that this is not possible for texture arrays in general.
--    bool shouldReleaseImage = !isCompatibleRedefinition && isUpdateToSingleLevelImage && !isCubeMap;
-+    // For cubemaps, every face may be separately redefined, so only release the image if all faces
-+    // have been redefined.  Note that this is not possible for texture arrays in general.
-+    bool shouldReleaseImage = !isCompatibleRedefinition && isUpdateToSingleLevelImage;
-+    if (shouldReleaseImage && isCubeMap)
-+    {
-+        for (uint32_t face = 0; face < 6; ++face)
-+        {
-+            if (!(*redefinedLevels)[face][levelIndexGL.get()])
-+            {
-+                shouldReleaseImage = false;
-+                break;
-+            }
-+        }
-+    }
-     return shouldReleaseImage;
- }
- 
- void TextureRedefineGenerateMipmapLevels(gl::LevelIndex baseLevel,
-                                          gl::LevelIndex maxLevel,

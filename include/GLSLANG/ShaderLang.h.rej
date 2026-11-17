@@ -15,19 +15,3 @@ diff a/include/GLSLANG/ShaderLang.h b/include/GLSLANG/ShaderLang.h	(rejected hun
      // to minimize type case and keep a mediump float as 32 bit when assigning it with
      // a highp floating-point value. It is possible that GLSL shader code is comparing
      // two meiump values, but ARM compiler is comparing a 32 bit value with a 16 bit value,
-@@ -413,10 +408,15 @@ struct ShCompileOptions
-     // a highp floating-point value. It is possible that GLSL shader code is comparing
-     // two meiump values, but ARM compiler is comparing a 32 bit value with a 16 bit value,
-     // causing the comparison to fail.
-     uint64_t castMediumpFloatTo16Bit : 1;
- 
-+    // Whether |#extension ... : disable| is allowed after non-preprocessor tokens in WebGL.
-+    // WebGL1 deviates from GLSL by allowing |#extension| directives after non-preprocessor tokens.
-+    // This option restricts this deviation to non-disable behaviors.
-+    uint64_t allowExtensionDisableAfterNonPPTokensInWebGL : 1;
-+
-     // anglebug.com/42265995: packUnorm4x8 fails on Pixel 4 if it is not passed a highp vec4.
-     // TODO(anglebug.com/42265995): This workaround is currently only applied for pixel local
-     // storage. We may want to apply it generally.
-     uint64_t passHighpToPackUnormSnormBuiltins : 1;
- 

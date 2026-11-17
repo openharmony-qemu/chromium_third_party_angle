@@ -119,6 +119,7 @@ enum class Feature
     DoesSRGBClearsOnLinearFramebufferAttachments,
     DontInitializeUninitializedLocals,
     DontUseLoopsToInitializeVariables,
+    DoubleClearForRobustInit,
     DoubleDepthBiasConstantFactor,
     DropDepthStencilClearOnInvalidate,
     DumpShaderSource,

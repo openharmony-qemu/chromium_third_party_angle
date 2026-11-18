@@ -1,33 +1,4 @@
 diff a/src/tests/angle_end2end_tests_expectations.txt b/src/tests/angle_end2end_tests_expectations.txt	(rejected hunks)
-@@ -83,14 +83,16 @@
- 
- // Vulkan generic
- 42265137 VULKAN : UniformTest.UnusedStructInlineUniform/* = SKIP
- 42265137 VULKAN : UniformTest.UnusedStructInlineUniformWithSampler/* = SKIP
- 42265405 VULKAN : Texture2DTestES3.TextureRGBUpdateWithPBO/ES3_Vulkan* = SKIP
-+506193593 VULKAN : Texture2DTestES3.YUVTexSubImage2DNonZeroOffset_3Plane/* = SKIP
- 42265226 VULKAN : GLSLTest_ES3.GLVertexIDIntegerTextureDrawElementsU8Line/* = SKIP
- 42265226 VULKAN : GLSLTest_ES3.GLVertexIDIntegerTextureDrawElementsU8LineIds/* = SKIP
- 235877059 VULKAN : MultisampleTestES3.ResolveToFBO/ES3_Vulkan_EmulatedPrerotation180 = SKIP
- 235877059 VULKAN : MultisampleTestES3.ResolveToFBO/ES3_Vulkan_EmulatedPrerotation270 = SKIP
-+506165684 VULKAN : RobustResourceInitTest.SampleReinitSampleRGB/* = SKIP
- // ANGLE is broken if a context is made current before a surface is created in the presence of multiple queue families
- 42266900 VULKAN : EGLContextSharingTestNoFixture.*/*ForceDelayedDeviceCreationForTesting* = SKIP
- 42266900 VULKAN : EGLSurfacelessContextTest.*/*ForceDelayedDeviceCreationForTesting* = SKIP
- 
- // Windows
-@@ -861,10 +863,11 @@
- 42267029 PIXEL6 VULKAN : MultiviewDrawValidationTest.ActiveTransformFeedback/* = SKIP
- 42267029 PIXEL6 VULKAN : OcclusionQueriesTestES3.UnresolveNotCounted/* = SKIP
- 42267029 PIXEL6 VULKAN : VulkanPerformanceCounterTest_DepthStencilLoadStoreOps.RenderToTextureDepthStencilRenderbufferShouldNotLoad/* = SKIP
- 42267029 PIXEL6 VULKAN : VulkanPerformanceCounterTest.RenderToTextureDepthStencilTextureShouldNotLoad/* = SKIP
- 42267029 PIXEL6 VULKAN : VulkanPerformanceCounterTest_DepthStencilLoadStoreOps.RenderToTextureUninitializedAndUnusedDepthStencil/* = SKIP
-+509210196 PIXEL6 VULKAN : FramebufferTest_ES31.AttachToMultipleCubeFacesThenMSRTT/* = SKIP
- // New failures after AP1A.240405.002 upgrade
- 336847261 PIXEL6 VULKAN : StateChangeTestES3.LineWidth/* = SKIP
- 
- // ARM drivers cannot support xfb emulation because they lack support for the
- // vertexPipelineStoresAndAtomics Vulkan feature.  The tests that force-enable this feature are
 @@ -2258,10 +2264,14 @@
  // The test's alpha channel is wrong (like 0.25) even though the shader calculates that as a bool cast to float!
  349994211 IR PIXEL4ORXL GLES : SampleVariablesTest.SamplePosition/* = SKIP

@@ -73,17 +73,3 @@ diff a/src/tests/gl_tests/GLSLValidationTest.cpp b/src/tests/gl_tests/GLSLValida
    protected:
      void validateErrorWithExt(GLenum shaderType,
                                const char *extension,
-@@ -6929,13 +6981,10 @@ ANGLE_INSTANTIATE_TEST_ES2(WebGLGLSLValidationTest);
- ANGLE_INSTANTIATE_TEST_ES2(WebGLGLSLValidationTest);
- 
- GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(WebGL2GLSLValidationTest);
- ANGLE_INSTANTIATE_TEST_ES3(WebGL2GLSLValidationTest);
- 
--ANGLE_INSTANTIATE_TEST_ES2_AND(WebGLGLSLValidationExtensionDisableTest,
--                               ES2_OPENGL().enable(Feature::AllowExtensionDisableAfterNonPpTokens));
--
- GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(GLSLValidationClipDistanceTest_ES3);
- ANGLE_INSTANTIATE_TEST_ES3_AND(GLSLValidationClipDistanceTest_ES3,
-                                ES3_VULKAN().disable(Feature::SupportsAppleClipDistance));
- 
- GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(GLSLValidationClipDistanceTest_ES31);

@@ -540,7 +540,9 @@ EGLAttrib GetDeviceTypeFromEnvironment()
 
 EGLAttrib GetPlatformTypeFromEnvironment()
 {
-#if defined(ANGLE_USE_X11) || defined(ANGLE_USE_WAYLAND)
+#if defined(OSOHOS)
+    return EGL_PLATFORM_VULKAN_DISPLAY_MODE_SIMPLE_ANGLE;
+#elif defined(ANGLE_USE_X11) || defined(ANGLE_USE_WAYLAND)
     // Reached when the caller supplied no native platform type, as EGL 1.4
     // eglGetDisplay() cannot. Delegate to the shared policy so this implicit
     // choice agrees with the util window layer (common/linux/window_system.h).

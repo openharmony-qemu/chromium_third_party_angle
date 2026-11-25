@@ -916,6 +916,15 @@
                 "object on ARM Mali Valhall/Avalon GPUs to avoid driver crash."
             ],
             "issue": "http://crbug.com/534468209"
+        },
+        {
+            "name": "recreate_fbo_on_attachment_respecification",
+            "category": "Workarounds",
+            "description": [
+                "Recreate native FBOs on attachment, draw buffers, or read buffer respecification. ",
+                "Prevents driver hash collisions on PowerVR hardware."
+            ],
+            "issue": "http://crbug.com/551065275"
         }
     ]
 }

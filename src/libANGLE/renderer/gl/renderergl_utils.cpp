@@ -211,6 +211,19 @@ bool IsPowerVrRogue(const FunctionsGL *functions)
     return angle::BeginsWith(nativeGLRenderer, powerVRRogue);
 }
 
+#if defined(ANGLE_PLATFORM_OHOS)
+// ArkWeb local patch, pending upstream.
+// Maleoon GPUs report GL_RENDERER such as "Maleoon xxx", so they
+// are not recognized as ARM Mali by GetVendorID and never receive the Mali timer query workaround
+// for https://crbug.com/1356053. The driver does exhibit the same behavior.
+bool IsMaleoon(const FunctionsGL *functions)
+{
+    constexpr char maleoonRenderer[] = "Maleoon";
+    const char *nativeGLRenderer = GetString(functions, GL_RENDERER);
+    return std::string(nativeGLRenderer).find(maleoonRenderer) != std::string::npos;
+}
+#endif
+
 }  // namespace
 
 // Example GL_VENDOR, GL_RENDERER and GL_VERSION strings:
@@ -2726,8 +2739,15 @@ void InitializeFeatures(const FunctionsGL *functions, angle::FeaturesGL *feature
         features, supportsShaderFramebufferFetchNonCoherentEXT,
         functions->hasGLESExtension("GL_EXT_shader_framebuffer_fetch_non_coherent"));
 
+#if defined(ANGLE_PLATFORM_OHOS)
+    // enable on Maleoon, which reports a non-Mali vendor string but shows the same driver
+    // behavior (timer queries begun on an incomplete framebuffer never complete, stalling the GPU thread).
+    ANGLE_FEATURE_CONDITION(features, bindCompleteFramebufferForTimerQueries,
+                            isMali || IsMaleoon(functions));
+#else
     // https://crbug.com/1356053
     ANGLE_FEATURE_CONDITION(features, bindCompleteFramebufferForTimerQueries, isMali);
+#endif
 
     // http://crbug.com/534468209
     ANGLE_FEATURE_CONDITION(features, flushQueriesBeforeDeletingOrUnbindingFbo, isMali);

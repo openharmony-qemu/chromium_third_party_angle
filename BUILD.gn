@@ -1303,6 +1303,10 @@ if (angle_enable_perfetto) {
       "$root_gen_dir/third_party/perfetto",
       "$root_gen_dir/third_party/perfetto/build_config",
     ]
+    if (is_arkweb) {
+      # ArkWeb's Perfetto data_source.h uses Chromium's build/build_config.h.
+      include_dirs += [ "//" ]
+    }
   }
 
   if (build_with_chromium) {

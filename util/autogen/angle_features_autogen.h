@@ -294,6 +294,7 @@ enum class Feature
     ResyncDepthRangeOnClipControl,
     RetainSPIRVDebugInfo,
     RewriteRepeatedAssignToSwizzled,
+    RecreateFboOnAttachmentRespecification,
     RecreateImmutableTextureOnBaseLevelIncrease,
     RecreateTextureOnTexImage3dDepthIncrease,
     RewriteRowMajorMatrices,

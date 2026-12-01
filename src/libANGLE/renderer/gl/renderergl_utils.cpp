@@ -2432,6 +2432,8 @@ void InitializeFeatures(const FunctionsGL *functions, angle::FeaturesGL *feature
 
     ANGLE_FEATURE_CONDITION(features, reattachTextureToFboAfterLayerIncrease, isPowerVRDriver);
 
+    ANGLE_FEATURE_CONDITION(features, recreateFboOnAttachmentRespecification, isPowerVRDriver);
+
     ANGLE_FEATURE_CONDITION(features, initializeCurrentVertexAttributes, isNvidia);
 
     ANGLE_FEATURE_CONDITION(features, unpackLastRowSeparatelyForPaddingInclusion,
